@@ -11,24 +11,33 @@ import joblib
 import numpy as np
 
 def load_data():
-    data = pd.read_csv('../datasets/stroke_disease_dataset.csv')
-    features = ['gender', 'age', 'hypertension', 'heart_disease', 'ever_married', 'work_type', 'Residence_type', 'avg_glucose_level', 'bmi', 'smoking_status']
-    X = data[features]
-    y = data['stroke']  
-    return X,y
+    df = pd.read_csv('../../datasets/stroke_disease_dataset.csv')
+    return df
+def preprocess_data(df):
+    if 'id' in df.columns:
+        df = df.drop(columns=['id'])
 
-def preprocess_data(X,y):
-    X_train, X_test, y_train, y_test = train_test_split(X, y, test_size=0.2, random_state=42)
+    df['bmi'] = df['bmi'].replace('N/A', np.nan)
+    df['bmi'] = df['bmi'].astype(float)
+    df['bmi'].fillna(df['bmi'].mean(), inplace=True)
+    y = df['stroke']
+    X = df.drop(columns=['stroke'])
+    X = pd.get_dummies(X, drop_first=True)
+    feature_names = X.columns.tolist()
+    joblib.dump(feature_names, "../../models/stroke_feature_names.joblib")
+    X_train, X_test, y_train, y_test = train_test_split(
+        X, y, test_size=0.2, random_state=42, stratify=y
+    )
     return X_train, X_test, y_train, y_test
 
 def train_model(X_train, y_train):
     from sklearn.ensemble import RandomForestClassifier
-    model = RandomForestClassifier(n_estimators=100, random_state=42)
+    model = RandomForestClassifier(n_estimators=100, random_state=42,class_weight='balanced',  min_samples_leaf=5)
     print("Training model...")
     model.fit(X_train, y_train)
     return model
 
-def plot_confusion_matrix(y_test, y_pred, filename='../results/plots/stroke_disease/confusion_matrix.png'):
+def plot_confusion_matrix(y_test, y_pred, filename='../../results/plots/stroke_disease/confusion_matrix.png'):
     cm = confusion_matrix(y_test, y_pred)
     plt.figure(figsize=(6,4))
     sns.heatmap(cm, annot=True, fmt='d', cmap='Blues')
@@ -39,7 +48,7 @@ def plot_confusion_matrix(y_test, y_pred, filename='../results/plots/stroke_dise
     plt.savefig(filename)
     plt.close()
 
-def plot_roc_curve(y_test, y_prob, filename='../results/plots/stroke_disease/roc_curve.png'):
+def plot_roc_curve(y_test, y_prob, filename='../../results/plots/stroke_disease/roc_curve.png'):
     fpr, tpr, _ = roc_curve(y_test, y_prob)
     roc_auc = auc(fpr, tpr)
     plt.figure(figsize=(6,4))
@@ -53,7 +62,7 @@ def plot_roc_curve(y_test, y_prob, filename='../results/plots/stroke_disease/roc
     plt.savefig(filename)
     plt.close()
 
-def plot_precision_recall_curve(y_test, y_prob, filename='../results/plots/stroke_disease/precision_recall_curve.png'):
+def plot_precision_recall_curve(y_test, y_prob, filename='../../results/plots/stroke_disease/precision_recall_curve.png'):
     precision, recall, _ = precision_recall_curve(y_test, y_prob)
     ap_score = average_precision_score(y_test, y_prob)
     plt.figure(figsize=(6,4))
@@ -66,7 +75,7 @@ def plot_precision_recall_curve(y_test, y_prob, filename='../results/plots/strok
     plt.savefig(filename)
     plt.close()
 
-def plot_accuracy_by_trees(X_train, y_train, X_test, y_test, max_trees=200, filename='../results/plots/stroke_disease/accuracy_vs_trees.png'):
+def plot_accuracy_by_trees(X_train, y_train, X_test, y_test, max_trees=200, filename='../../results/plots/stroke_disease/accuracy_vs_trees.png'):
     from sklearn.ensemble import RandomForestClassifier
     accuracies = []
     tree_range = range(10, max_trees+1, 10)
@@ -86,7 +95,7 @@ def plot_accuracy_by_trees(X_train, y_train, X_test, y_test, max_trees=200, file
     plt.savefig(filename)
     plt.close()
 
-def plot_feature_importance(model, X_train, filename='../results/plots/stroke_disease/feature_importance.png'):
+def plot_feature_importance(model, X_train, filename='../../results/plots/stroke_disease/feature_importance.png'):
     importances = model.feature_importances_
     indices = np.argsort(importances)[::-1]
     features = X_train.columns
@@ -100,8 +109,8 @@ def plot_feature_importance(model, X_train, filename='../results/plots/stroke_di
     plt.close()
 
 def evaluate_model(model, X_test, y_test):
-    y_pred = model.predict(X_test)
-    y_prob = model.predict_proba(X_test)[:,1]
+    y_prob = model.predict_proba(X_test)[:, 1]
+    y_pred = (y_prob > 0.25).astype(int)
     print("Classification Report:\n", classification_report(y_test, y_pred))
     print("Accuracy:", accuracy_score(y_test, y_pred))
     print("Confusion Matrix:\n", confusion_matrix(y_test, y_pred))
@@ -121,8 +130,8 @@ def save_model(model, filename='stroke_model.joblib'):
 
 
 if __name__ == "__main__":
-    X, y = load_data()
-    X_train, X_test, y_train, y_test = preprocess_data(X, y)
+    data = load_data()
+    X_train, X_test, y_train, y_test = preprocess_data(data)
     model = train_model(X_train, y_train)
     evaluate_model(model, X_test, y_test)
     save_model(model)

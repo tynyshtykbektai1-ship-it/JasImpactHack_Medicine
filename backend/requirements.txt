@@ -9,3 +9,7 @@ pillow
 pydantic
 matplotlib
 seaborn
+python-dotenv
+supabase
+ultralytics
+google-genai

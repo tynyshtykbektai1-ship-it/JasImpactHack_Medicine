@@ -10,7 +10,7 @@ import numpy as np
 
 
 def load_data():
-    data = pd.read_csv('../datasets/hypertension_dataset.csv')
+    data = pd.read_csv('../../datasets/hypertension_dataset.csv')
     X = data.drop('Risk', axis=1) 
     y = data['Risk']  
     data[data['cigsPerDay']!=0]['cigsPerDay'].mean()
@@ -27,7 +27,7 @@ def train_model(X_train, y_train):
     model.fit(X_train, y_train)
     return model
 
-def plot_confusion_matrix(y_test, y_pred, filename='../results/plots/hypertension/confusion_matrix.png'):
+def plot_confusion_matrix(y_test, y_pred, filename='../../results/plots/hypertension/confusion_matrix.png'):
     cm = confusion_matrix(y_test, y_pred)
     plt.figure(figsize=(6,4))
     sns.heatmap(cm, annot=True, fmt='d', cmap='Blues')
@@ -38,7 +38,7 @@ def plot_confusion_matrix(y_test, y_pred, filename='../results/plots/hypertensio
     plt.savefig(filename)
     plt.close()
 
-def plot_roc_curve(y_test, y_prob, filename='../results/plots/hypertension/roc_curve.png'):
+def plot_roc_curve(y_test, y_prob, filename='../../results/plots/hypertension/roc_curve.png'):
     fpr, tpr, _ = roc_curve(y_test, y_prob)
     roc_auc = auc(fpr, tpr)
     plt.figure(figsize=(6,4))
@@ -52,7 +52,7 @@ def plot_roc_curve(y_test, y_prob, filename='../results/plots/hypertension/roc_c
     plt.savefig(filename)
     plt.close()
 
-def plot_precision_recall_curve(y_test, y_prob, filename='../results/plots/hypertension/precision_recall_curve.png'):
+def plot_precision_recall_curve(y_test, y_prob, filename='../../results/plots/hypertension/precision_recall_curve.png'):
     precision, recall, _ = precision_recall_curve(y_test, y_prob)
     ap_score = average_precision_score(y_test, y_prob)
     plt.figure(figsize=(6,4))
@@ -65,7 +65,7 @@ def plot_precision_recall_curve(y_test, y_prob, filename='../results/plots/hyper
     plt.savefig(filename)
     plt.close()
 
-def plot_accuracy_by_trees(X_train, y_train, X_test, y_test, max_trees=200, filename='../results/plots/hypertension/accuracy_vs_trees.png'):
+def plot_accuracy_by_trees(X_train, y_train, X_test, y_test, max_trees=200, filename='../../results/plots/hypertension/accuracy_vs_trees.png'):
     from sklearn.ensemble import RandomForestClassifier
     accuracies = []
     tree_range = range(10, max_trees+1, 10)
@@ -85,7 +85,7 @@ def plot_accuracy_by_trees(X_train, y_train, X_test, y_test, max_trees=200, file
     plt.savefig(filename)
     plt.close()
 
-def plot_feature_importance(model, X_train, filename='../results/plots/hypertension/feature_importance.png'):
+def plot_feature_importance(model, X_train, filename='../../results/plots/hypertension/feature_importance.png'):
     importances = model.feature_importances_
     indices = np.argsort(importances)[::-1]
     features = X_train.columns
