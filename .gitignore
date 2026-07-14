@@ -5,11 +5,11 @@ frontend/.env
 frontend/.env.local
 
 # Python
-backend/__pycache__/
+**/__pycache__/
 backend/venv/
 backend/.env
 .env
-*.pyc
+*.py[cod]
 
 # OS
 .DS_Store
